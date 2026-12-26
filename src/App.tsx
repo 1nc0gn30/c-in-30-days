@@ -1,9 +1,9 @@
-import { useState, useEffect, useMemo, ChangeEvent } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense, ChangeEvent } from 'react';
 import { curriculum, WEEKS } from './data/curriculum';
 import { LessonBlock, QuizBlock, CodeExerciseBlock } from './components/Activities';
-import { MemoryLab } from './components/MemoryLab';
-import { CommuteDrill } from './components/CommuteDrill';
-import { PocketCheatSheet } from './components/PocketCheatSheet';
+const MemoryLab = lazy(() => import('./components/MemoryLab').then((m) => ({ default: m.MemoryLab })));
+const CommuteDrill = lazy(() => import('./components/CommuteDrill').then((m) => ({ default: m.CommuteDrill })));
+const PocketCheatSheet = lazy(() => import('./components/PocketCheatSheet').then((m) => ({ default: m.PocketCheatSheet })));
 import {
   C_DRILL_CARDS,
   C_DRILL_STORAGE_KEY,
@@ -47,7 +47,6 @@ import {
   Zap,
   ExternalLink,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 
 type SectionType = 'lesson' | 'quiz' | 'exercise' | 'completed';
 type AppMode = 'track' | 'memory-lab' | 'drill' | 'cheatsheet';
@@ -277,16 +276,18 @@ function App() {
     if (!studyDates.includes(today)) {
       setStudyDates((prev) => [...prev, today]);
     }
-    try {
-      confetti({
-        particleCount: 90,
-        spread: 65,
-        origin: { y: 0.65 },
-        colors: ['#D97706', '#059669', '#0F172A'],
+    import('canvas-confetti')
+      .then(({ default: confetti }) => {
+        confetti({
+          particleCount: 90,
+          spread: 65,
+          origin: { y: 0.65 },
+          colors: ['#D97706', '#059669', '#0F172A'],
+        });
+      })
+      .catch(() => {
+        // Ignore canvas-confetti issues in headless environments
       });
-    } catch {
-      // Ignore canvas-confetti issues in headless environments
-    }
   };
 
   const jumpToDay = (day: number) => {
@@ -375,7 +376,7 @@ function App() {
             >
               <LayoutPanelLeft className="w-5 h-5" />
             </button>
-            <div className="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-mono font-bold text-base shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-mono font-bold text-base shrink-0">
               C
             </div>
             <div className="min-w-0">
@@ -395,8 +396,8 @@ function App() {
             <button
               type="button"
               onClick={() => setMode('track')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors min-h-[36px] ${
-                mode === 'track' ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-white'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors min-h-[36px] ${
+                mode === 'track' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -405,8 +406,8 @@ function App() {
             <button
               type="button"
               onClick={() => setMode('memory-lab')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors min-h-[36px] ${
-                mode === 'memory-lab' ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-white'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors min-h-[36px] ${
+                mode === 'memory-lab' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
               }`}
             >
               <Cpu className="w-4 h-4" />
@@ -415,8 +416,8 @@ function App() {
             <button
               type="button"
               onClick={() => setMode('drill')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors min-h-[36px] ${
-                mode === 'drill' ? 'bg-amber-600 text-white' : 'text-amber-300 hover:text-white'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors min-h-[36px] ${
+                mode === 'drill' ? 'bg-amber-400 text-slate-950' : 'text-amber-300 hover:text-white'
               }`}
             >
               <Zap className="w-4 h-4" />
@@ -430,8 +431,8 @@ function App() {
             <button
               type="button"
               onClick={() => setMode('cheatsheet')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors min-h-[36px] ${
-                mode === 'cheatsheet' ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-white'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors min-h-[36px] ${
+                mode === 'cheatsheet' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
               }`}
             >
               <BookMarked className="w-4 h-4" />
@@ -491,7 +492,7 @@ function App() {
             type="button"
             onClick={() => setMode('track')}
             className={`min-h-[40px] rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 ${
-              mode === 'track' ? 'bg-amber-600 text-white' : 'bg-slate-900 text-slate-300'
+              mode === 'track' ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-200'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -501,7 +502,7 @@ function App() {
             type="button"
             onClick={() => setMode('memory-lab')}
             className={`min-h-[40px] rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 ${
-              mode === 'memory-lab' ? 'bg-amber-600 text-white' : 'bg-slate-900 text-slate-300'
+              mode === 'memory-lab' ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-200'
             }`}
           >
             <Cpu className="w-3.5 h-3.5 shrink-0" />
@@ -511,7 +512,7 @@ function App() {
             type="button"
             onClick={() => setMode('drill')}
             className={`min-h-[40px] rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 ${
-              mode === 'drill' ? 'bg-amber-600 text-white' : 'bg-slate-900 text-amber-300'
+              mode === 'drill' ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-amber-300'
             }`}
           >
             <Zap className="w-3.5 h-3.5 shrink-0" />
@@ -521,7 +522,7 @@ function App() {
             type="button"
             onClick={() => setMode('cheatsheet')}
             className={`min-h-[40px] rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 ${
-              mode === 'cheatsheet' ? 'bg-amber-600 text-white' : 'bg-slate-900 text-slate-300'
+              mode === 'cheatsheet' ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-200'
             }`}
           >
             <BookMarked className="w-3.5 h-3.5 shrink-0" />
@@ -545,8 +546,8 @@ function App() {
         <aside
           aria-label="30-Day C Curriculum"
           className={`${
-            sidebarOpen ? 'translate-x-0 w-80 max-w-[85vw]' : '-translate-x-full w-0 overflow-hidden'
-          } fixed lg:sticky top-16 left-0 h-[calc(100vh-4rem)] bg-white border-r border-slate-200 transition-transform duration-200 z-20 lg:z-10 flex flex-col shrink-0`}
+            sidebarOpen ? 'flex translate-x-0 w-80 max-w-[85vw]' : 'hidden -translate-x-full w-0 overflow-hidden'
+          } fixed lg:sticky top-16 left-0 h-[calc(100vh-4rem)] bg-white border-r border-slate-200 transition-transform duration-200 z-20 lg:z-10 flex-col shrink-0`}
         >
           <div className="p-4 border-b border-slate-100 space-y-3 bg-slate-50/70">
             <div className="flex items-center justify-between">
@@ -649,11 +650,17 @@ function App() {
         <div className="flex-1 flex flex-col min-w-0">
           <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             {mode === 'memory-lab' ? (
-              <MemoryLab />
+              <Suspense fallback={<div className="p-8 text-center text-sm text-slate-600">Loading Memory Lab…</div>}>
+                <MemoryLab />
+              </Suspense>
             ) : mode === 'drill' ? (
-              <CommuteDrill state={drillState} onReview={handleDrillReview} />
+              <Suspense fallback={<div className="p-8 text-center text-sm text-slate-600">Loading 5m Drill…</div>}>
+                <CommuteDrill state={drillState} onReview={handleDrillReview} />
+              </Suspense>
             ) : mode === 'cheatsheet' ? (
-              <PocketCheatSheet />
+              <Suspense fallback={<div className="p-8 text-center text-sm text-slate-600">Loading Cheat Sheet…</div>}>
+                <PocketCheatSheet />
+              </Suspense>
             ) : (
               <div>
                 {/* Day Header & Section Tabs */}
@@ -802,7 +809,7 @@ function App() {
                     >
                       nullai.tech <ExternalLink className="w-3 h-3" />
                     </a>
-                    <span className="text-slate-400">100% Free &amp; Open-Access · Local-First</span>
+                    <span className="text-slate-600">100% Free &amp; Open-Access · Local-First</span>
                   </div>
                 </div>
 
@@ -812,7 +819,7 @@ function App() {
                     href={STRIPE_COFFEE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold transition-colors min-h-[44px]"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-semibold transition-colors min-h-[44px]"
                   >
                     <Coffee className="w-4 h-4" />
                     Buy Us a Coffee

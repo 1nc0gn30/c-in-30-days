@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>C in 30 Days | Interactive C11 Systems Programming Course</title>
-    <meta name="description" content="A free, 100% open-access 30-day C11 programming workbench with daily lessons, quizzes, instant in-browser code verification, and an interactive stack/heap memory lab." />
-    <meta name="keywords" content="C programming, C11, learn C, 30 days, pointers, memory allocation, systems programming, coding exercises" />
+    <title>30 Days of C — Learn C in 30 Days Free Interactive Course</title>
+    <meta name="description" content="Learn C in 30 days free with 30 C11 lessons, GCC-verified exercises, quizzes, and an interactive stack/heap pointer lab. Runs in-browser with zero signup." />
+    <meta name="keywords" content="30 days of C, learn C in 30 days, C programming, C11, pointers, memory allocation, systems programming, free C course, coding exercises" />
     <meta name="author" content="Neal Frazier" />
     <link rel="canonical" href="https://c-in-30.nealfrazier.tech/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -15,26 +15,34 @@
     <!-- OpenGraph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://c-in-30.nealfrazier.tech/" />
-    <meta property="og:title" content="C in 30 Days | Interactive C11 Systems Programming Course" />
-    <meta property="og:description" content="Master C11 in 30 structured days with built-in lessons, GCC-verified solutions, local code checks, and an interactive Stack/Heap Pointer Visualizer." />
+    <meta property="og:title" content="30 Days of C — Learn C in 30 Days Free Interactive Course" />
+    <meta property="og:description" content="Learn C in 30 days free with 30 C11 lessons, GCC-verified exercises, quizzes, and an interactive stack/heap pointer lab. Runs in-browser with zero signup." />
     <meta property="og:image" content="https://c-in-30.nealfrazier.tech/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="C in 30 Days — Interactive C11 Systems Programming Workbench" />
+    <meta property="og:image:alt" content="30 Days of C — Free Interactive C11 Systems Programming Course" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@1nc0gn30" />
     <meta name="twitter:creator" content="@1nc0gn30" />
     <meta name="twitter:url" content="https://c-in-30.nealfrazier.tech/" />
-    <meta name="twitter:title" content="C in 30 Days | Interactive C11 Systems Programming Course" />
-    <meta name="twitter:description" content="Master C11 in 30 structured days with built-in lessons, GCC-verified exercises, and an interactive Stack/Heap Pointer Visualizer." />
+    <meta name="twitter:title" content="30 Days of C — Learn C in 30 Days Free Interactive Course" />
+    <meta name="twitter:description" content="Learn C in 30 days free with 30 C11 lessons, GCC-verified exercises, quizzes, and an interactive stack/heap pointer lab." />
     <meta name="twitter:image" content="https://c-in-30.nealfrazier.tech/og-image.png" />
 
-    <!-- Fonts -->
+    <!-- Fonts (Non-Blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
+    </noscript>
 
     <!-- Schema.org AEO & SEO Graph -->
     <script type="application/ld+json">
@@ -42,11 +50,39 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Course",
+            "@id": "https://c-in-30.nealfrazier.tech/#course",
+            "name": "30 Days of C — Learn C in 30 Days",
+            "description": "Free interactive 30-day C11 systems programming course covering variables, control flow, arrays, pointers, malloc/free, structs, file I/O, and GCC-verified exercises.",
+            "url": "https://c-in-30.nealfrazier.tech/",
+            "educationalLevel": "Beginner to Intermediate",
+            "isAccessibleForFree": true,
+            "numberOfCredits": 30,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "category": "Free"
+            },
+            "provider": {
+              "@type": "Organization",
+              "name": "Neal Frazier Tech",
+              "sameAs": "https://nullai.tech"
+            },
+            "hasCourseInstance": {
+              "@type": "CourseInstance",
+              "courseMode": "online",
+              "courseWorkload": "PT30H"
+            }
+          },
+          {
             "@type": "WebApplication",
-            "name": "C in 30 Days",
+            "@id": "https://c-in-30.nealfrazier.tech/#app",
+            "name": "30 Days of C (C in 30 Days)",
             "url": "https://c-in-30.nealfrazier.tech/",
             "applicationCategory": "EducationalApplication",
             "operatingSystem": "Web, Linux, macOS, Windows",
+            "isAccessibleForFree": true,
             "description": "Free interactive 30-day C11 programming workbench featuring 30 complete lessons, multiple-choice quizzes, instant client-side C exercise checks, and a step-by-step Stack and Heap Memory Lab.",
             "offers": {
               "@type": "Offer",
@@ -67,13 +103,14 @@
           },
           {
             "@type": "FAQPage",
+            "@id": "https://c-in-30.nealfrazier.tech/#faq",
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "Do I need an account or API key to use C in 30 Days?",
+                "name": "Do I need an account or API key to use 30 Days of C?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. All 30 lessons, quizzes, coding exercises, reference solutions, and the interactive Stack/Heap Memory Lab work completely offline in your browser with zero login or API key required. Adding a Gemini API key in Settings is strictly optional."
+                  "text": "No. All 30 lessons, quizzes, coding exercises, GCC-verified reference solutions, and the interactive Stack/Heap Memory Lab work completely in your browser with zero login or API key required."
                 }
               },
               {
@@ -86,7 +123,7 @@
               },
               {
                 "@type": "Question",
-                "name": "Is C in 30 Days completely free, and how can I support it?",
+                "name": "Is 30 Days of C completely free, and how can I support it?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "Yes, every day and lab is 100% free and open-access with no paywalls. If the course helps you, you can optionally support Neal Frazier Tech via the Stripe Buy Us a Coffee link or the Solana tip address in the footer."
@@ -97,11 +134,30 @@
         ]
       }
     </script>
-      <link rel="stylesheet" href="/a11y/universal-a11y-i18n.css" />
   </head>
   <body class="bg-[#F8FAFC] text-slate-900 antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-      <script defer src="/a11y/universal-a11y-i18n.js"></script>
+    <script>
+      (function () {
+        var loaded = false;
+        function loadA11y() {
+          if (loaded) return;
+          loaded = true;
+          var l = document.createElement('link');
+          l.rel = 'stylesheet';
+          l.href = '/a11y/universal-a11y-i18n.css';
+          document.head.appendChild(l);
+          var s = document.createElement('script');
+          s.src = '/a11y/universal-a11y-i18n.js';
+          s.defer = true;
+          document.body.appendChild(s);
+        }
+        ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) {
+          window.addEventListener(ev, loadA11y, { once: true, passive: true });
+        });
+        window.addEventListener('load', function () { setTimeout(loadA11y, 4000); });
+      })();
+    </script>
   </body>
 </html>
