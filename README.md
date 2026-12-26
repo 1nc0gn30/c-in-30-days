@@ -32,3 +32,7 @@ npm test           # Compiles & runs all 30 C11 solutions with gcc + guardrail c
 This project is 100% free and open-access. If it helped you learn C:
 - **Buy Us a Coffee (Stripe):** https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X
 - **Solana Tip Address:** `GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK`
+
+---
+
+**Ecosystem:** [nullai.tech](https://nullai.tech) · [zoth.tech](https://zoth.tech) · [1nc0gn30.si](https://1nc0gn30.si) · [nealfrazier.tech](https://www.nealfrazier.tech)
