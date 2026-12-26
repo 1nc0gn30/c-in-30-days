@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { curriculum } from '../src/data/curriculum.ts';
 import { evaluateCCodeLocally, checkBalancedDelimiters } from '../src/services/cEvaluator.ts';
+import { MEMORY_SCENARIOS, computeStructLayout } from '../src/data/memoryScenarios.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -118,4 +119,46 @@ test('production SEO, AEO, Netlify, and Open-Access guardrails pass', () => {
   assert.ok(appSource.includes('https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X'), 'Missing Stripe Buy Us a Coffee link');
   assert.ok(appSource.includes('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK'), 'Missing Solana tip address');
   assert.ok(!/depay|paywall|license.?key/i.test(appSource), 'Must not include paywalls or DePay');
+});
+
+test('Wave 3 Memory Lab has 6 C11 scenarios with byte addresses, UB warnings, and struct padding math', () => {
+  assert.equal(MEMORY_SCENARIOS.length, 6);
+  const expectedIds = [
+    'stack-frames',
+    'pointer-arithmetic',
+    'malloc-free',
+    'memory-leak',
+    'dangling-uaf',
+    'struct-padding',
+  ];
+  assert.deepEqual(
+    MEMORY_SCENARIOS.map((s) => s.id),
+    expectedIds
+  );
+
+  for (const sc of MEMORY_SCENARIOS) {
+    assert.ok(sc.steps.length >= 4, `${sc.id} needs >= 4 trace steps`);
+    assert.equal(sc.code.length, sc.steps.length, `${sc.id} code lines must align with steps`);
+    for (const step of sc.steps) {
+      assert.ok(step.slots.length >= 1, `${sc.id} step ${step.line} must show memory slots`);
+      for (const slot of step.slots) {
+        assert.match(slot.address, /^0x/, `${sc.id} slot ${slot.label} missing hex byte address`);
+        assert.ok(slot.bytes >= 1);
+      }
+    }
+  }
+
+  // Verify UAF scenario emits UB warning and leak scenario tracks leaked bytes
+  const uaf = MEMORY_SCENARIOS.find((s) => s.id === 'dangling-uaf');
+  assert.ok(uaf?.steps.some((st) => st.ubWarning?.severity === 'ub'));
+  const leak = MEMORY_SCENARIOS.find((s) => s.id === 'memory-leak');
+  assert.ok(leak?.steps.some((st) => st.leakedBytes === 16 && st.ubWarning?.severity === 'leak'));
+
+  // Verify LP64 struct padding: {char, int, char, double} = 24B (10B pad) vs packed {double, int, char, char} = 16B (2B pad)
+  const bad = computeStructLayout(['char', 'int', 'char', 'double'], 'LP64');
+  assert.equal(bad.totalSize, 24);
+  assert.equal(bad.paddingBytes, 10);
+  const good = computeStructLayout(['double', 'int', 'char', 'char'], 'LP64');
+  assert.equal(good.totalSize, 16);
+  assert.equal(good.paddingBytes, 2);
 });

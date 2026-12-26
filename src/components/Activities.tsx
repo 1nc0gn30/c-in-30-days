@@ -1,6 +1,6 @@
 import { useState, useEffect, ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { evaluateCCodeWithAI, hasUserGeminiKey, UserProfile } from '../services/ai';
+import { askCTutor, isZothBotEnabled, UserProfile } from '../services/ai';
 import { evaluateCCodeLocally, LocalEvalResult } from '../services/cEvaluator';
 import { DayContent } from '../data/curriculum';
 import { copyToClipboard } from '../utils/clipboard';
@@ -21,6 +21,8 @@ import {
   EyeOff,
   Terminal,
   Sparkles,
+  Bot,
+  Send,
 } from 'lucide-react';
 import Editor from 'react-simple-code-editor';
 
@@ -33,7 +35,21 @@ interface ActivityProps {
   day: DayContent;
   onComplete: () => void;
   profile?: UserProfile;
+  onQuizMastery?: (dayNum: number, score: number, total: number) => void;
 }
+
+const C_QUICK_KEYS: { label: string; insert: string; cursorOffset?: number }[] = [
+  { label: '{ }', insert: '{\n    \n}', cursorOffset: 6 },
+  { label: ';', insert: ';' },
+  { label: '*', insert: '*' },
+  { label: '->', insert: '->' },
+  { label: '&', insert: '&' },
+  { label: 'printf()', insert: 'printf("\\n");', cursorOffset: 8 },
+  { label: 'sizeof()', insert: 'sizeof()', cursorOffset: 7 },
+  { label: 'NULL', insert: 'NULL' },
+  { label: '[]', insert: '[]', cursorOffset: 1 },
+  { label: 'Tab', insert: '    ' },
+];
 
 function CopyButton({ text, label = 'Copy', dark = false }: { text: string; label?: string; dark?: boolean }) {
   const [copied, setCopied] = useState(false);
@@ -146,7 +162,7 @@ export function LessonBlock({ day, onComplete }: ActivityProps) {
   );
 }
 
-export function QuizBlock({ day, onComplete }: ActivityProps) {
+export function QuizBlock({ day, onComplete, onQuizMastery }: ActivityProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
@@ -167,7 +183,11 @@ export function QuizBlock({ day, onComplete }: ActivityProps) {
     setSelected(idx);
     setShowExplanation(true);
     if (idx === question.correctAnswerIndex) {
-      setCorrectCount((c) => c + 1);
+      const nextScore = correctCount + 1;
+      setCorrectCount(nextScore);
+      onQuizMastery?.(day.day, nextScore, day.quiz.length);
+    } else {
+      onQuizMastery?.(day.day, correctCount, day.quiz.length);
     }
   };
 
@@ -299,14 +319,16 @@ export function CodeExerciseBlock({ day, onComplete, profile }: ActivityProps) {
   const [code, setCode] = useState(() => loadDraft(day.day) ?? day.exercise.initialCode);
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [localResult, setLocalResult] = useState<LocalEvalResult | null>(null);
-  const [aiFeedback, setAiFeedback] = useState<{ passed: boolean; text: string } | null>(null);
+  const [tutorReply, setTutorReply] = useState<{ text: string; source: 'offline' | 'zoth-bot'; notice?: string } | null>(null);
+  const [tutorQuestion, setTutorQuestion] = useState('');
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
 
   useEffect(() => {
     setCode(loadDraft(day.day) ?? day.exercise.initialCode);
     setLocalResult(null);
-    setAiFeedback(null);
+    setTutorReply(null);
+    setTutorQuestion('');
     setShowHint(false);
     setShowSolution(false);
   }, [day.day, day.exercise.initialCode]);
@@ -314,6 +336,20 @@ export function CodeExerciseBlock({ day, onComplete, profile }: ActivityProps) {
   const handleCodeChange = (next: string) => {
     setCode(next);
     saveDraft(day.day, next);
+  };
+
+  const handleQuickInsert = (snippet: string, cursorOffset?: number) => {
+    const el = document.getElementById('c-code-editor') as HTMLTextAreaElement | null;
+    const start = el ? el.selectionStart : code.length;
+    const end = el ? el.selectionEnd : code.length;
+    const next = code.slice(0, start) + snippet + code.slice(end);
+    handleCodeChange(next);
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const pos = start + (cursorOffset ?? snippet.length);
+      el.selectionStart = el.selectionEnd = pos;
+    });
   };
 
   const daySlug = `day${String(day.day).padStart(2, '0')}`;
@@ -325,27 +361,22 @@ export function CodeExerciseBlock({ day, onComplete, profile }: ActivityProps) {
   const handleRunLocal = () => {
     const res = evaluateCCodeLocally(day.exercise, code);
     setLocalResult(res);
-    setAiFeedback(null);
   };
 
-  const handleRunAI = async () => {
+  const handleAskTutor = async (promptText: string) => {
+    const trimmed = promptText.trim();
+    if (!trimmed || isEvaluating) return;
     setIsEvaluating(true);
-    const res = await evaluateCCodeWithAI(day.exercise.description, code, profile);
+    setTutorQuestion('');
+    const res = await askCTutor(trimmed, day, code, profile);
     setIsEvaluating(false);
-    if (res) {
-      setAiFeedback({ passed: res.passed, text: res.feedback });
-    } else {
-      setAiFeedback({
-        passed: false,
-        text: 'AI review unavailable. Add a Gemini API key in Settings or rely on the local C11 verifier.',
-      });
-    }
+    setTutorReply({ text: res.reply, source: res.source, notice: res.notice });
   };
 
   const handleReset = () => {
     handleCodeChange(day.exercise.initialCode);
     setLocalResult(null);
-    setAiFeedback(null);
+    setTutorReply(null);
   };
 
   const handleLoadSolution = () => {
@@ -353,7 +384,7 @@ export function CodeExerciseBlock({ day, onComplete, profile }: ActivityProps) {
     setShowSolution(true);
   };
 
-  const canComplete = Boolean(localResult?.passed || aiFeedback?.passed);
+  const canComplete = Boolean(localResult?.passed);
 
   return (
     <div className="space-y-6">
@@ -434,29 +465,55 @@ export function CodeExerciseBlock({ day, onComplete, profile }: ActivityProps) {
 
         {/* Split Editor + Verifier Pane */}
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-7 bg-[#0B1120] border-b lg:border-b-0 lg:border-r border-slate-800 min-h-[340px] c-code-editor overflow-x-auto">
-            <Editor
-              value={code}
-              onValueChange={handleCodeChange}
-              highlight={(c) => (Prism.languages.c ? Prism.highlight(c, Prism.languages.c, 'c') : c)}
-              padding={20}
-              style={{
-                fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
-                fontSize: 13,
-                lineHeight: 1.6,
-                minHeight: '340px',
-                color: '#F1F5F9',
-              }}
-              textareaClassName="focus:outline-none text-slate-100"
-              aria-label={`C code editor for Day ${day.day}`}
-            />
+          <div className="lg:col-span-7 bg-[#0B1120] border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col min-w-0">
+            {/* Mobile C Quick-Insert Bar */}
+            <div
+              role="toolbar"
+              aria-label="C coding quick-insert keys"
+              style={{ scrollbarWidth: 'none' }}
+              className="flex items-center gap-1.5 px-3 py-2 bg-slate-900 border-b border-slate-800 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+            >
+              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 shrink-0 mr-0.5">
+                Keys
+              </span>
+              {C_QUICK_KEYS.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => handleQuickInsert(item.insert, item.cursorOffset)}
+                  className="shrink-0 min-h-[36px] min-w-[38px] px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 text-slate-100 border border-slate-700 font-mono text-xs font-semibold transition-colors"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="min-h-[320px] c-code-editor overflow-x-auto flex-1">
+              <Editor
+                value={code}
+                onValueChange={handleCodeChange}
+                highlight={(c) => (Prism.languages.c ? Prism.highlight(c, Prism.languages.c, 'c') : c)}
+                padding={20}
+                textareaId="c-code-editor"
+                style={{
+                  fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                  minHeight: '320px',
+                  color: '#F1F5F9',
+                }}
+                textareaClassName="focus:outline-none text-slate-100"
+                aria-label={`C code editor for Day ${day.day}`}
+              />
+            </div>
           </div>
 
-          <div className="lg:col-span-5 p-5 bg-slate-50 flex flex-col justify-between gap-4">
+          <div className="lg:col-span-5 p-5 bg-slate-50 flex flex-col justify-between gap-4 min-w-0">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
                 <h3 className="font-mono text-[11px] font-bold text-slate-600 uppercase tracking-widest">
-                  C11 Verifier Output
+                  C11 Verifier &amp; Offline Tutor
                 </h3>
                 <div className="flex items-center gap-2">
                   <button
@@ -467,18 +524,16 @@ export function CodeExerciseBlock({ day, onComplete, profile }: ActivityProps) {
                     <Play className="w-4 h-4" />
                     Run Check
                   </button>
-                  {hasUserGeminiKey() && (
-                    <button
-                      type="button"
-                      onClick={handleRunAI}
-                      disabled={isEvaluating}
-                      className="bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white px-3 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 text-xs min-h-[44px]"
-                      title="Optional Gemini AI review using your saved key"
-                    >
-                      {isEvaluating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-amber-400" />}
-                      AI Review
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleAskTutor('Analyze my code and walk through it')}
+                    disabled={isEvaluating}
+                    className="bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white px-3 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 text-xs min-h-[44px]"
+                    title={isZothBotEnabled() ? 'Analyze via Zoth Bot OS or Offline C11 Tutor' : '100% Offline C11 Rule-Based Tutor'}
+                  >
+                    {isEvaluating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Bot className="w-3.5 h-3.5 text-amber-400" />}
+                    Analyze
+                  </button>
                 </div>
               </div>
 
@@ -543,20 +598,72 @@ export function CodeExerciseBlock({ day, onComplete, profile }: ActivityProps) {
                 </div>
               )}
 
-              {aiFeedback && (
-                <div
-                  className={`p-3.5 rounded-xl border text-xs ${
-                    aiFeedback.passed
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                      : 'bg-amber-50 border-amber-200 text-amber-950'
-                  }`}
-                >
-                  <div className="font-bold mb-1 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" /> Optional AI Tutor Note
-                  </div>
-                  <div className="leading-relaxed">{aiFeedback.text}</div>
+              {/* Built-in Offline C11 Rule-Based Tutor Box */}
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                    {isZothBotEnabled() ? 'C11 Tutor · Zoth Bot OS + Offline' : 'Offline C11 Tutor (Zero API Key)'}
+                  </span>
                 </div>
-              )}
+
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    'Give me a hint',
+                    'Walkthrough my code',
+                    'Explain pointers & ->',
+                    'Explain sizeof / %zu',
+                  ].map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => void handleAskTutor(q)}
+                      disabled={isEvaluating}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 text-[11px] font-medium text-slate-700 transition-colors"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleAskTutor(tutorQuestion);
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    type="text"
+                    value={tutorQuestion}
+                    onChange={(e) => setTutorQuestion(e.target.value)}
+                    placeholder="Ask about segfault, malloc, bitmasks..."
+                    aria-label="Ask Offline C11 Tutor"
+                    className="flex-1 min-w-0 px-3 py-2 min-h-[40px] text-xs rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:border-amber-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!tutorQuestion.trim() || isEvaluating}
+                    aria-label="Ask C11 Tutor"
+                    className="min-w-[40px] min-h-[40px] rounded-lg bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center disabled:opacity-40 shrink-0"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
+                </form>
+
+                {tutorReply && (
+                  <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 text-xs text-slate-800 space-y-2 overflow-x-auto">
+                    {tutorReply.notice && (
+                      <p className="text-[11px] text-sky-800 bg-sky-50 border border-sky-200 rounded-md px-2 py-1">
+                        {tutorReply.notice}
+                      </p>
+                    )}
+                    <div className="lesson-prose text-xs [&>h3]:text-xs [&>h3]:mt-0 [&>h3]:mb-1.5 [&>p]:mb-1.5 [&>ul]:my-1">
+                      <ReactMarkdown>{tutorReply.text}</ReactMarkdown>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
