@@ -56,6 +56,18 @@ const SOLANA_TIP_ADDRESS = 'GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
 const GITHUB_REPO_URL = 'https://github.com/1nc0gn30/c-in-30-days';
 const NULLAI_URL = 'https://nullai.tech';
 
+const LEARNING_NETWORK: ReadonlyArray<{ label: string; href: string; current?: boolean }> = [
+  { label: 'C in 30 Days', href: 'https://c-in-30.nealfrazier.tech', current: true },
+  { label: 'AI Mastery', href: 'https://ai-mastery.nealfrazier.tech' },
+  { label: 'Python 30', href: 'https://python-30.nealfrazier.tech' },
+  { label: 'Python Math', href: 'https://python-math.nealfrazier.tech' },
+  { label: 'Linux 30', href: 'https://30-days-linux-fundamentals.nealfrazier.tech' },
+  { label: 'PowerShell 30', href: 'https://learn-powershell-in-30-days.nealfrazier.tech' },
+  { label: 'JS Mastery', href: 'https://js-mastery-zero-to-hero.nealfrazier.tech' },
+  { label: 'CISA & GRC', href: 'https://cisa-grc-study-portal.nealfrazier.tech' },
+  { label: 'Stripe Mastery', href: 'https://stripe-mastery-hub.nealfrazier.tech' },
+];
+
 const DEFAULT_PROFILE: UserProfile = {
   os: 'Linux',
   goals: 'Systems Programming',
@@ -786,7 +798,33 @@ function App() {
 
           {/* Open-Access Attribution & Support Footer */}
           <footer className="border-t border-slate-200 bg-white mt-10">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-4">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5">
+              {/* Free 30-Day Learning Network */}
+              <nav
+                aria-label="Free 30-Day Learning Network"
+                className="space-y-2.5 pb-5 border-b border-slate-200"
+              >
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-700">
+                  Free 30-Day Learning Network
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {LEARNING_NETWORK.map((course) => (
+                    <a
+                      key={course.href}
+                      href={course.href}
+                      aria-current={course.current ? 'page' : undefined}
+                      className={
+                        course.current
+                          ? 'inline-flex items-center px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg text-xs font-semibold border bg-amber-50 text-amber-950 border-amber-300'
+                          : 'inline-flex items-center px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg text-xs font-medium border bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100 hover:text-slate-950 transition-colors'
+                      }
+                    >
+                      {course.label}
+                    </a>
+                  ))}
+                </div>
+              </nav>
+
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="text-xs sm:text-sm text-slate-600 space-y-1">
                   <p className="font-medium text-slate-800">
