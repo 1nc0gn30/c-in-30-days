@@ -1,0 +1,33 @@
+# 30 Days of C — Free Interactive C11 Systems Programming Course
+
+> Free, 100% open-access 30-day C11 systems programming workbench with 30 complete daily lessons, 60 knowledge-check questions, GCC-verified reference solutions (`gcc -Wall -Wextra -Werror -std=c11`), a deterministic in-browser C11 verifier, and an interactive Stack/Heap Memory Lab. Zero login or API keys required.
+> Author: Neal Frazier (Neal Frazier Tech • NullAI Platform)
+> Canonical URL: https://c-in-30.nealfrazier.tech/
+> GitHub: https://github.com/1nc0gn30/c-in-30-days
+
+## Curriculum Scope (Days 1–30 · Weeks 1–5)
+- **Week 1 — Foundations & Control Flow**: Compilation pipeline, types, operators, conditionals, loops, functions, and scope.
+- **Week 2 — Arrays, Strings & Pointers**: Contiguous memory, string handling (`string.h`), pointer declaration, dereferencing, and LP64 pointer arithmetic.
+- **Week 3 — Dynamic Memory & Data Structures**: `malloc`, `calloc`, `realloc`, `free`, memory leak prevention, dangling pointer neutralization, `struct`, `union`, and `enum`.
+- **Week 4 — Files, Preprocessor & Modularity**: `FILE*` I/O, binary streams, header guards, macros, multi-file compilation, and Makefiles.
+- **Week 5 — Systems Programming & Projects**: Bitwise operations, function pointers, linked lists, dynamic arenas, error handling, and capstone systems exercises.
+
+## Interactive Workbench Tools (100% Client-Side)
+- **Deterministic Local C11 Verifier**: Parses and validates delimiter balance, entry points, and day-specific C11 constructs directly in the browser with automatic draft persistence.
+- **Stack & Heap Memory Lab**: Step line-by-line through stack frames, heap allocations, pointer arithmetic strides (`sizeof(int) = 4`), `malloc`/`free` lifecycles, and null-pointer safety.
+- **GCC-Verified Solutions**: Every single day's reference solution is compiled and tested against `gcc -Wall -Wextra -Werror -std=c11`.
+- **Local-First Progress & Export**: Completed days, streaks, quiz results, and code drafts stay in browser `localStorage` with one-click JSON export/import and zero server tracking.
+
+## Machine-Readable Endpoints
+- [Course Workbench](https://c-in-30.nealfrazier.tech/)
+- [LLMs Index](https://c-in-30.nealfrazier.tech/llms.txt)
+- [AI Directives](https://c-in-30.nealfrazier.tech/ai.txt)
+- [Sitemap](https://c-in-30.nealfrazier.tech/sitemap.xml)
+- [Robots](https://c-in-30.nealfrazier.tech/robots.txt)
+
+## Ecosystem & Optional Support
+- Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform
+- Free Learning Network: https://www.nealfrazier.tech/learn
+- Main Hub: https://www.nealfrazier.tech/ | NullAI: https://nullai.tech/ | Zoth Studio: https://zoth.tech/
+- Buy Us a Coffee (Optional): https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X
+- Solana Tip (Optional): GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK
